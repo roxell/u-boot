@@ -341,6 +341,9 @@ httpc_tcp_recv(void *arg, struct altcp_pcb *pcb, struct pbuf *p, err_t r)
       (req->hdr_content_len != req->rx_content_len)) {
       /* header has been received with content length but not all data received */
       result = HTTPC_RESULT_ERR_CONTENT_LEN;
+    } else if ((req->hdr_content_len == HTTPC_CONTENT_LEN_INVALID) && (r != ERR_OK)) {
+      /* no content length, so only a clean close ends the data */
+      result = HTTPC_RESULT_ERR_CLOSED;
     } else {
       /* receiving data and either all data received or no content length header */
       result = HTTPC_RESULT_OK;
