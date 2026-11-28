@@ -60,6 +60,7 @@ extern "C" {
 #define ALTCP_MBEDTLS_FLAGS_UPPER_CALLED      0x02
 #define ALTCP_MBEDTLS_FLAGS_RX_CLOSE_QUEUED   0x04
 #define ALTCP_MBEDTLS_FLAGS_RX_CLOSED         0x08
+#define ALTCP_MBEDTLS_FLAGS_RX_CLOSE_NOTIFY   0x10
 
 typedef struct altcp_mbedtls_state_s {
   void *conf;

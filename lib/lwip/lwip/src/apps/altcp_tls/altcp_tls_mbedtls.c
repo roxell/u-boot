@@ -132,6 +132,16 @@ static err_t altcp_mbedtls_lower_recv_process(struct altcp_pcb *conn, altcp_mbed
 static err_t altcp_mbedtls_handle_rx_appldata(struct altcp_pcb *conn, altcp_mbedtls_state_t *state);
 static int altcp_mbedtls_bio_send(void *ctx, const unsigned char *dataptr, size_t size);
 
+/* A FIN without a close_notify before it can be a truncation attack */
+static err_t
+altcp_mbedtls_rx_close_err(altcp_mbedtls_state_t *state)
+{
+  if (state->flags & ALTCP_MBEDTLS_FLAGS_RX_CLOSE_NOTIFY) {
+    return ERR_OK;
+  }
+  return ERR_CLSD;
+}
+
 static void
 altcp_mbedtls_flush_output(altcp_mbedtls_state_t *state)
 {
@@ -255,7 +265,7 @@ altcp_mbedtls_lower_recv(void *arg, struct altcp_pcb *inner_conn, struct pbuf *p
       }
       state->flags |= ALTCP_MBEDTLS_FLAGS_RX_CLOSED;
       if (conn->recv) {
-        return conn->recv(conn->arg, conn, NULL, ERR_OK);
+        return conn->recv(conn->arg, conn, NULL, altcp_mbedtls_rx_close_err(state));
       }
     } else {
       /* before connection setup is done: call 'err' */
@@ -371,7 +381,7 @@ altcp_mbedtls_pass_rx_data(struct altcp_pcb *conn, altcp_mbedtls_state_t *state)
              ALTCP_MBEDTLS_FLAGS_RX_CLOSE_QUEUED) {
     state->flags |= ALTCP_MBEDTLS_FLAGS_RX_CLOSED;
     if (conn->recv) {
-      return conn->recv(conn->arg, conn, NULL, ERR_OK);
+      return conn->recv(conn->arg, conn, NULL, altcp_mbedtls_rx_close_err(state));
     }
   }
 
@@ -412,6 +422,7 @@ altcp_mbedtls_handle_rx_appldata(struct altcp_pcb *conn, altcp_mbedtls_state_t *
       } else if ((ret != MBEDTLS_ERR_SSL_WANT_READ) && (ret != MBEDTLS_ERR_SSL_WANT_WRITE)) {
         if (ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY) {
           LWIP_DEBUGF(ALTCP_MBEDTLS_DEBUG, ("connection was closed gracefully\n"));
+          state->flags |= ALTCP_MBEDTLS_FLAGS_RX_CLOSE_NOTIFY;
         } else if (ret == MBEDTLS_ERR_NET_CONN_RESET) {
           LWIP_DEBUGF(ALTCP_MBEDTLS_DEBUG, ("connection was reset by peer\n"));
         }
