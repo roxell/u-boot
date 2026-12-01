@@ -379,7 +379,7 @@
  * {iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) microsoft(311) 2(2) 1(1) 12(12)}
  */
 #define MBEDTLS_OID_MICROSOFT_SPOPUSINFO  MBEDTLS_OID_PRIVATE_ENTERPRISE MBEDTLS_OID_MICROSOFT \
-    "\x02\x01\x0b"
+    "\x02\x01\x0c"
 /*
  * OID_msPeImageDataObjId: (1.3.6.1.4.1.311.2.1.15)
  * {iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) microsoft(311) 2(2) 1(1) 15(15)}
