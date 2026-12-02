@@ -64,6 +64,10 @@
 
 #if CONFIG_IS_ENABLED(BIGNUM_MBEDTLS)
 #define MBEDTLS_BIGNUM_C
+/* The private libgcc has no 128-bit division (__udivti3) */
+#if IS_ENABLED(CONFIG_USE_PRIVATE_LIBGCC) && defined(__SIZEOF_INT128__)
+#define MBEDTLS_NO_UDBL_DIVISION
+#endif
 #endif
 
 #if CONFIG_IS_ENABLED(ECC_MBEDTLS)
