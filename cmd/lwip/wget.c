@@ -17,6 +17,7 @@
 #include <linux/ctype.h>
 #include <linux/sizes.h>
 #endif
+#include <psa/crypto.h>
 
 U_BOOT_CMD(wget, 9, 1, do_wget,
 	   "boot image via network using HTTP/HTTPS protocol"
@@ -79,6 +80,15 @@ static int _set_cacert(const void *addr, size_t sz)
 	cacert_size = sz;
 
 	memcpy(cacert, (void *)addr, sz);
+
+	if (psa_crypto_init() != PSA_SUCCESS) {
+		if (!wget_info->silent)
+			printf("Cannot initialize PSA crypto\n");
+		free(cacert);
+		cacert = NULL;
+		cacert_size = 0;
+		return CMD_RET_FAILURE;
+	}
 
 	mbedtls_x509_crt_init(&crt);
 	ret = mbedtls_x509_crt_parse(&crt, cacert, cacert_size);

@@ -19,7 +19,7 @@
 
 #if CONFIG_IS_ENABLED(MBEDTLS_LIB_CRYPTO)
 #include "mbedtls_options.h"
-#include <mbedtls/sha1.h>
+#include <mbedtls/private/sha1.h>
 #endif
 
 #ifdef __cplusplus

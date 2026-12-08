@@ -9,7 +9,8 @@
 #include <linux/kconfig.h>
 
 #if CONFIG_IS_ENABLED(MBEDTLS_LIB_CRYPTO)
-#include <mbedtls/md5.h>
+#include "mbedtls_options.h"
+#include <mbedtls/private/md5.h>
 #endif
 #include "compiler.h"
 

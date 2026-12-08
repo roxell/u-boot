@@ -5,7 +5,8 @@
 #include <linux/types.h>
 
 #if CONFIG_IS_ENABLED(MBEDTLS_LIB_CRYPTO)
-#include <mbedtls/sha512.h>
+#include "mbedtls_options.h"
+#include <mbedtls/private/sha512.h>
 #endif
 
 #define SHA384_SUM_LEN          48

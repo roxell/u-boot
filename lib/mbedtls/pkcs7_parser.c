@@ -11,6 +11,7 @@
 #include <linux/err.h>
 #include <crypto/public_key.h>
 #include <crypto/pkcs7_parser.h>
+#include <psa/crypto.h>
 
 static void pkcs7_free_mbedtls_ctx(struct pkcs7_mbedtls_ctx *ctx)
 {
@@ -299,7 +300,7 @@ static int x509_populate_sinfo(struct pkcs7_message *msg,
 	 * No information related to public key algorithm under MbedTLS signer
 	 * info. Assume that we are using RSA.
 	 */
-	ret = mbedtls_oid_get_md_alg(&mb_sinfo->alg_identifier, &md_alg);
+	ret = mbedtls_x509_oid_get_md_alg(&mb_sinfo->alg_identifier, &md_alg);
 	if (ret)
 		goto out_err_sinfo;
 	s->pkey_algo = "rsa";
@@ -452,6 +453,9 @@ struct pkcs7_message *pkcs7_parse_message(const void *data, size_t datalen)
 	struct pkcs7_message *msg;
 	struct x509_certificate **cert;
 	struct pkcs7_signed_info **sinfos;
+
+	if (psa_crypto_init() != PSA_SUCCESS)
+		return ERR_PTR(-EIO);
 
 	msg = kzalloc(sizeof(*msg), GFP_KERNEL);
 	if (!msg) {
