@@ -150,3 +150,8 @@ mbedtls_lib_tls-y := \
 	$(BUILTIN_DIR)/gcm.o \
 	$(BUILTIN_DIR)/psa_crypto_aead.o \
 	$(BUILTIN_DIR)/psa_crypto_cipher.o
+
+mbedtls_lib_tls-$(CONFIG_$(PHASE_)MBEDTLS_TLS1_3) += \
+	$(MBEDTLS_LIB_DIR)/ssl_tls13_client.o \
+	$(MBEDTLS_LIB_DIR)/ssl_tls13_generic.o \
+	$(MBEDTLS_LIB_DIR)/ssl_tls13_keys.o

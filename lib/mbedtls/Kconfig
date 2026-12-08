@@ -329,6 +329,15 @@ config MBEDTLS_LIB_TLS
 	  Enable MbedTLS TLS library. Required for HTTPs support
 	  in wget
 
+config MBEDTLS_TLS1_3
+	bool "TLS 1.3 support in the MbedTLS TLS library"
+	depends on MBEDTLS_LIB_TLS
+	depends on MBEDTLS_LIB_CRYPTO
+	help
+	  Enable the TLS 1.3 client in the MbedTLS TLS library, with
+	  certificate based ephemeral key exchange. TLS 1.2 stays
+	  enabled.
+
 endif # MBEDTLS_LIB
 
 # For SPL
