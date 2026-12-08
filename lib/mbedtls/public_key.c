@@ -8,6 +8,7 @@
 
 #include <linux/compat.h>
 #include <crypto/public_key.h>
+#include <psa/crypto.h>
 
 int public_key_verify_signature(const struct public_key *pkey,
 				const struct public_key_signature *sig)
@@ -54,6 +55,10 @@ int public_key_verify_signature(const struct public_key *pkey,
 		mb_hash_algo = MBEDTLS_MD_SHA512;
 	else	/* Unknown or unsupported hash algorithm */
 		return -EINVAL;
+
+	if (psa_crypto_init() != PSA_SUCCESS)
+		return -EIO;
+
 	/* Initialize the mbedtls_pk_context with RSA key type */
 	mbedtls_pk_init(&pk_ctx);
 

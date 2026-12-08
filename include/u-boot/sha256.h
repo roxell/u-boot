@@ -8,7 +8,7 @@
 
 #if CONFIG_IS_ENABLED(MBEDTLS_LIB_CRYPTO)
 #include "mbedtls_options.h"
-#include <mbedtls/sha256.h>
+#include <mbedtls/private/sha256.h>
 #endif
 
 #define SHA224_SUM_LEN	28

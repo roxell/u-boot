@@ -515,10 +515,21 @@ UBOOTINCLUDE    := \
 	$(if $(building_out_of_srctree), -I$(srctree)/include) \
 	$(if $(CONFIG_$(XPL_)MBEDTLS_LIB), \
 		"-DMBEDTLS_CONFIG_FILE=\"mbedtls_def_config.h\"" \
+		"-DTF_PSA_CRYPTO_CONFIG_FILE=\"tf_psa_crypto_def_config.h\"" \
 		-I$(srctree)/lib/mbedtls \
 		-I$(srctree)/lib/mbedtls/port \
 		-I$(srctree)/lib/mbedtls/external/mbedtls \
-		-I$(srctree)/lib/mbedtls/external/mbedtls/include) \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/library \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/builtin/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/builtin/src \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/pqcp/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/core \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/dispatch \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/utilities \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/platform \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/extras) \
 	$(if $(CONFIG_$(PHASE_)SYS_THUMB_BUILD), \
 		$(if $(CONFIG_HAS_THUMB2), \
 			$(if $(CONFIG_CPU_V7M_V8M), \
@@ -1049,10 +1060,21 @@ UBOOTINCLUDE    := \
 	$(if $(building_out_of_srctree), -I$(srctree)/include) \
 	$(if $(CONFIG_$(XPL_)MBEDTLS_LIB), \
 		"-DMBEDTLS_CONFIG_FILE=\"mbedtls_def_config.h\"" \
+		"-DTF_PSA_CRYPTO_CONFIG_FILE=\"tf_psa_crypto_def_config.h\"" \
 		-I$(srctree)/lib/mbedtls \
 		-I$(srctree)/lib/mbedtls/port \
 		-I$(srctree)/lib/mbedtls/external/mbedtls \
-		-I$(srctree)/lib/mbedtls/external/mbedtls/include) \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/library \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/builtin/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/builtin/src \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/drivers/pqcp/include \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/core \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/dispatch \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/utilities \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/platform \
+		-I$(srctree)/lib/mbedtls/external/mbedtls/tf-psa-crypto/extras) \
 	$(if $(CONFIG_$(PHASE_)SYS_THUMB_BUILD), \
 		$(if $(CONFIG_HAS_THUMB2), \
 			$(if $(CONFIG_CPU_V7M_V8M), \

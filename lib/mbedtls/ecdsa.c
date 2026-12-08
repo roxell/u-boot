@@ -11,8 +11,8 @@
 #include <crypto/internal/ecdsa.h>
 
 #include "mbedtls_options.h" /* required to access private fields */
-#include <mbedtls/ecdsa.h>
-#include <mbedtls/ecp.h>
+#include <mbedtls/private/ecdsa.h>
+#include <mbedtls/private/ecp.h>
 
 static mbedtls_ecp_group_id ecdsa_search_group_id(const char *curve_name)
 {

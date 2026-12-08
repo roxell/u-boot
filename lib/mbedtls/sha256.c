@@ -13,7 +13,7 @@
 #include <mbedtls/md.h>
 
 #if CONFIG_IS_ENABLED(HKDF_MBEDTLS)
-#include <mbedtls/hkdf.h>
+#include <psa/crypto.h>
 #endif
 
 const u8 sha256_der_prefix[SHA256_DER_LEN] = {
@@ -59,15 +59,31 @@ int sha256_hkdf(const unsigned char *salt, int saltlen,
 		const unsigned char *info, int infolen,
 		unsigned char *output, int outputlen)
 {
-	const mbedtls_md_info_t *md;
+	psa_key_derivation_operation_t op = PSA_KEY_DERIVATION_OPERATION_INIT;
+	psa_status_t status;
 
-	md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-	if (!md)
-		return MBEDTLS_ERR_MD_FEATURE_UNAVAILABLE;
+	status = psa_crypto_init();
+	if (status != PSA_SUCCESS)
+		return -EIO;
 
-	return mbedtls_hkdf(md, salt, saltlen,
-			    ikm, ikmlen,
-			    info, infolen,
-			    output, outputlen);
+	status = psa_key_derivation_setup(&op, PSA_ALG_HKDF(PSA_ALG_SHA_256));
+	if (status == PSA_SUCCESS)
+		status = psa_key_derivation_input_bytes(&op,
+							PSA_KEY_DERIVATION_INPUT_SALT,
+							salt, saltlen);
+	if (status == PSA_SUCCESS)
+		status = psa_key_derivation_input_bytes(&op,
+							PSA_KEY_DERIVATION_INPUT_SECRET,
+							ikm, ikmlen);
+	if (status == PSA_SUCCESS)
+		status = psa_key_derivation_input_bytes(&op,
+							PSA_KEY_DERIVATION_INPUT_INFO,
+							info, infolen);
+	if (status == PSA_SUCCESS)
+		status = psa_key_derivation_output_bytes(&op, output, outputlen);
+
+	psa_key_derivation_abort(&op);
+
+	return status == PSA_SUCCESS ? 0 : -EIO;
 }
 #endif

@@ -9,6 +9,7 @@
 #include <linux/err.h>
 #include <crypto/public_key.h>
 #include <crypto/x509_parser.h>
+#include <psa/crypto.h>
 
 static void x509_free_mbedtls_ctx(struct x509_cert_mbedtls_ctx *ctx)
 {
@@ -115,7 +116,7 @@ static int x509_populate_signature_params(const mbedtls_x509_crt *cert,
 	 * supported by MbedTLS.
 	 */
 	switch (cert->sig_pk) {
-	case MBEDTLS_PK_RSA:
+	case MBEDTLS_PK_SIGALG_RSA_PKCS1V15:
 		s->pkey_algo = "rsa";
 		break;
 	default:
@@ -426,6 +427,9 @@ struct x509_certificate *x509_cert_parse(const void *data, size_t datalen)
 	mbedtls_x509_crt mbedtls_cert;
 	struct x509_certificate *cert = NULL;
 	long ret;
+
+	if (psa_crypto_init() != PSA_SUCCESS)
+		return ERR_PTR(-EIO);
 
 	/* Parse DER encoded certificate */
 	mbedtls_x509_crt_init(&mbedtls_cert);
