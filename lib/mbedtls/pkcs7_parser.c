@@ -219,12 +219,15 @@ static int x509_populate_content_data(struct pkcs7_message *msg,
 				      mbedtls_pkcs7 *pkcs7_ctx)
 {
 	struct pkcs7_mbedtls_ctx *mctx;
+	const unsigned char *content;
+	size_t content_len, header_len;
 
-	if (!pkcs7_ctx->content_data.data ||
-	    !pkcs7_ctx->content_data.data_len)
+	content = mbedtls_pkcs7_get_content(pkcs7_ctx, &content_len,
+					    &header_len);
+	if (!content || !content_len)
 		return 0;
 
-	switch (pkcs7_ctx->content_data.data_type) {
+	switch (mbedtls_pkcs7_get_content_type(pkcs7_ctx)) {
 	case MBEDTLS_PKCS7_CONTENT_DATA:
 		msg->data_type = OID_data;
 		break;
@@ -239,17 +242,15 @@ static int x509_populate_content_data(struct pkcs7_message *msg,
 	if (!mctx)
 		return -ENOMEM;
 
-	mctx->content_data = kmemdup(pkcs7_ctx->content_data.data,
-				     pkcs7_ctx->content_data.data_len,
-				     GFP_KERNEL);
+	mctx->content_data = kmemdup(content, content_len, GFP_KERNEL);
 	if (!mctx->content_data) {
 		pkcs7_free_mbedtls_ctx(mctx);
 		return -ENOMEM;
 	}
 
 	msg->data = mctx->content_data;
-	msg->data_len = pkcs7_ctx->content_data.data_len;
-	msg->data_hdrlen = pkcs7_ctx->content_data.data_hdrlen;
+	msg->data_len = content_len;
+	msg->data_hdrlen = header_len;
 
 	msg->mbedtls_ctx = mctx;
 	return 0;
@@ -263,6 +264,8 @@ static int x509_populate_sinfo(struct pkcs7_message *msg,
 	struct public_key_signature *s;
 	mbedtls_md_type_t md_alg;
 	struct pkcs7_sinfo_mbedtls_ctx *mctx;
+	const unsigned char *authattrs;
+	size_t authattrs_len;
 	int ret;
 
 	signed_info = kzalloc(sizeof(*signed_info), GFP_KERNEL);
@@ -364,14 +367,14 @@ static int x509_populate_sinfo(struct pkcs7_message *msg,
 	signed_info->sig = s;
 
 	/* Save the Authenticate Attributes data if exists */
-	if (!mb_sinfo->authattrs.data || !mb_sinfo->authattrs.data_len) {
+	authattrs = mbedtls_pkcs7_signer_info_get_authattrs(mb_sinfo,
+							    &authattrs_len);
+	if (!authattrs || !authattrs_len) {
 		kfree(mctx);
 		goto no_authattrs;
 	}
 
-	mctx->authattrs_data = kmemdup(mb_sinfo->authattrs.data,
-				       mb_sinfo->authattrs.data_len,
-				       GFP_KERNEL);
+	mctx->authattrs_data = kmemdup(authattrs, authattrs_len, GFP_KERNEL);
 	if (!mctx->authattrs_data) {
 		ret = -ENOMEM;
 		goto out_err_sinfo;
@@ -379,8 +382,7 @@ static int x509_populate_sinfo(struct pkcs7_message *msg,
 	signed_info->mbedtls_ctx = mctx;
 
 	/* If authattrs exists, decode it and parse msgdigest from it */
-	ret = authattrs_parse(msg, mctx->authattrs_data,
-			      mb_sinfo->authattrs.data_len,
+	ret = authattrs_parse(msg, mctx->authattrs_data, authattrs_len,
 			      signed_info);
 	if (ret)
 		goto out_err_sinfo;
