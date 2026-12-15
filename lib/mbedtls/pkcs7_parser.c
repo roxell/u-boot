@@ -12,6 +12,7 @@
 #include <crypto/public_key.h>
 #include <crypto/pkcs7_parser.h>
 #include <psa/crypto.h>
+#include "mbedtls_err.h"
 
 static void pkcs7_free_mbedtls_ctx(struct pkcs7_mbedtls_ctx *ctx)
 {
@@ -478,8 +479,11 @@ struct pkcs7_message *pkcs7_parse_message(const void *data, size_t datalen)
 	mbedtls_pkcs7_init(&pkcs7_ctx);
 	ret = mbedtls_pkcs7_parse_der(&pkcs7_ctx, data, datalen);
 	/* Check if it is a PKCS#7 message with signed data */
-	if (ret != MBEDTLS_PKCS7_SIGNED_DATA)
+	if (ret != MBEDTLS_PKCS7_SIGNED_DATA) {
+		if (ret >= 0)
+			ret = -EBADMSG;
 		goto parse_fail;
+	}
 
 	/* Assume that we are using PKCS#7, not CMS ver 3 */
 	msg->version = 1;	/* 1 for [PKCS#7 or CMS ver 1] */
@@ -523,6 +527,5 @@ parse_fail:
 	mbedtls_pkcs7_free(&pkcs7_ctx);
 	pkcs7_free_message(msg);
 out_no_msg:
-	msg = ERR_PTR(ret);
-	return msg;
+	return ERR_PTR_MBEDTLS(ret);
 }

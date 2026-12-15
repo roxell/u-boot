@@ -10,6 +10,7 @@
 #include <crypto/public_key.h>
 #include <crypto/x509_parser.h>
 #include <psa/crypto.h>
+#include "mbedtls_err.h"
 
 static void x509_free_mbedtls_ctx(struct x509_cert_mbedtls_ctx *ctx)
 {
@@ -447,5 +448,5 @@ clean_up_ctx:
 	if (!ret)
 		return cert;
 
-	return ERR_PTR(ret);
+	return ERR_PTR_MBEDTLS(ret);
 }
