@@ -16,6 +16,7 @@
 #include <efi_config.h>
 #include <efi_variable.h>
 #include <crypto/pkcs7_parser.h>
+#include <linux/err.h>
 
 struct eficonfig_sig_data {
 	struct efi_signature_list *esl;
@@ -249,11 +250,16 @@ static efi_status_t eficonfig_process_show_siglist(void *data)
 
 				cert_tmp = x509_cert_parse(sg->esd->signature_data,
 							   sg->esl->signature_size);
+				if (IS_ERR_OR_NULL(cert_tmp)) {
+					printf("    Cannot parse the certificate\n");
+					break;
+				}
 				printf("    Subject:\n"
 				       "      %s\n"
 				       "    Issuer:\n"
 				       "      %s\n",
 				       cert_tmp->subject, cert_tmp->issuer);
+				x509_free_certificate(cert_tmp);
 				break;
 			}
 			case SIG_TYPE_CRL:
