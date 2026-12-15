@@ -395,9 +395,16 @@ static int pkcs7_get_signer_info(unsigned char **p, unsigned char *end,
         goto out;
     }
 
-    /* Do not permit any unauthenticated attributes */
     if (*p != end_signer) {
-        ret = MBEDTLS_ERR_PKCS7_INVALID_SIGNER_INFO;
+        ret = mbedtls_asn1_get_tag(p, end_signer, &len,
+                                   MBEDTLS_ASN1_CONTEXT_SPECIFIC | MBEDTLS_ASN1_CONSTRUCTED | 1);
+        if (ret != 0) {
+            goto out;
+        }
+        *p += len;
+        if (*p != end_signer) {
+            ret = MBEDTLS_ERR_PKCS7_INVALID_SIGNER_INFO;
+        }
     }
 
 out:
