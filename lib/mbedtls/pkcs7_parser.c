@@ -224,6 +224,17 @@ static int x509_populate_content_data(struct pkcs7_message *msg,
 	    !pkcs7_ctx->content_data.data_len)
 		return 0;
 
+	switch (pkcs7_ctx->content_data.data_type) {
+	case MBEDTLS_PKCS7_CONTENT_DATA:
+		msg->data_type = OID_data;
+		break;
+	case MBEDTLS_PKCS7_CONTENT_MS_INDIRECT_DATA:
+		msg->data_type = OID_msIndirectData;
+		break;
+	default:
+		return -EBADMSG;
+	}
+
 	mctx = kzalloc(sizeof(*mctx), GFP_KERNEL);
 	if (!mctx)
 		return -ENOMEM;
@@ -239,7 +250,6 @@ static int x509_populate_content_data(struct pkcs7_message *msg,
 	msg->data = mctx->content_data;
 	msg->data_len = pkcs7_ctx->content_data.data_len;
 	msg->data_hdrlen = pkcs7_ctx->content_data.data_hdrlen;
-	msg->data_type = pkcs7_ctx->content_data.data_type;
 
 	msg->mbedtls_ctx = mctx;
 	return 0;
