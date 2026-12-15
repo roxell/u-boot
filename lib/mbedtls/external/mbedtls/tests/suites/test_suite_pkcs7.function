@@ -74,6 +74,44 @@ exit:
 /* END_CASE */
 
 /* BEGIN_CASE depends_on:MBEDTLS_FS_IO */
+void pkcs7_get_content(char *pkcs7_file, int type_expect,
+                       int content_len_expect, int authattrs_len_expect)
+{
+    unsigned char *pkcs7_buf = NULL;
+    size_t buflen;
+    const unsigned char *content;
+    const unsigned char *authattrs;
+    size_t content_len = 1;
+    size_t authattrs_len = 1;
+    mbedtls_pkcs7 pkcs7;
+
+    mbedtls_pkcs7_init(&pkcs7);
+    USE_PSA_INIT();
+
+    TEST_EQUAL(mbedtls_pk_load_file(pkcs7_file, &pkcs7_buf, &buflen), 0);
+    TEST_EQUAL(mbedtls_pkcs7_parse_der(&pkcs7, pkcs7_buf, buflen),
+               MBEDTLS_PKCS7_SIGNED_DATA);
+
+    TEST_EQUAL(mbedtls_pkcs7_get_content_type(&pkcs7), type_expect);
+
+    content = mbedtls_pkcs7_get_content(&pkcs7, &content_len, NULL);
+    TEST_EQUAL(content_len, content_len_expect);
+    TEST_EQUAL(content == NULL, content_len_expect == 0);
+
+    authattrs = mbedtls_pkcs7_signer_info_get_authattrs(
+        &pkcs7.MBEDTLS_PRIVATE(signed_data).MBEDTLS_PRIVATE(signers),
+        &authattrs_len);
+    TEST_EQUAL(authattrs_len, authattrs_len_expect);
+    TEST_EQUAL(authattrs == NULL, authattrs_len_expect == 0);
+
+exit:
+    mbedtls_pkcs7_free(&pkcs7);
+    mbedtls_free(pkcs7_buf);
+    USE_PSA_DONE();
+}
+/* END_CASE */
+
+/* BEGIN_CASE depends_on:MBEDTLS_FS_IO */
 void pkcs7_parse_reuse(char *first_pkcs7_file, char *second_pkcs7_file,
                        int res_expect)
 {

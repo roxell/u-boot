@@ -828,6 +828,30 @@ int mbedtls_pkcs7_signed_hash_verify(mbedtls_pkcs7 *pkcs7,
     return mbedtls_pkcs7_data_or_hash_verify(pkcs7, cert, hash, hashlen, 1);
 }
 
+mbedtls_pkcs7_content_type mbedtls_pkcs7_get_content_type(const mbedtls_pkcs7 *pkcs7)
+{
+    return pkcs7->content_data.data_type;
+}
+
+const unsigned char *mbedtls_pkcs7_get_content(const mbedtls_pkcs7 *pkcs7,
+                                               size_t *len, size_t *header_len)
+{
+    *len = pkcs7->content_data.data_len;
+    if (header_len != NULL) {
+        *header_len = pkcs7->content_data.data_hdrlen;
+    }
+
+    return pkcs7->content_data.data;
+}
+
+const unsigned char *mbedtls_pkcs7_signer_info_get_authattrs(
+    const mbedtls_pkcs7_signer_info *signer, size_t *len)
+{
+    *len = signer->authattrs.data_len;
+
+    return signer->authattrs.data;
+}
+
 /*
  * Unallocate all pkcs7 data
  */

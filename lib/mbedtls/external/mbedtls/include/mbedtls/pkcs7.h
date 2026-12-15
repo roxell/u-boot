@@ -121,8 +121,8 @@ mbedtls_pkcs7_content_type;
  * Secure Boot
  */
 typedef struct mbedtls_pkcs7_authattrs {
-    size_t data_len;
-    void *data;
+    size_t MBEDTLS_PRIVATE(data_len);
+    unsigned char *MBEDTLS_PRIVATE(data);
 }
 mbedtls_pkcs7_authattrs;
 
@@ -137,7 +137,7 @@ typedef struct mbedtls_pkcs7_signer_info {
     mbedtls_x509_buf MBEDTLS_PRIVATE(alg_identifier);
     mbedtls_x509_buf MBEDTLS_PRIVATE(sig_alg_identifier);
     mbedtls_x509_buf MBEDTLS_PRIVATE(sig);
-    mbedtls_pkcs7_authattrs authattrs;
+    mbedtls_pkcs7_authattrs MBEDTLS_PRIVATE(authattrs);
     struct mbedtls_pkcs7_signer_info *MBEDTLS_PRIVATE(next);
 }
 mbedtls_pkcs7_signer_info;
@@ -159,10 +159,10 @@ mbedtls_pkcs7_signed_data;
 
 /* Content Data for MicroSoft Authentication Code using in U-Boot Secure Boot */
 typedef struct mbedtls_pkcs7_content_data {
-    mbedtls_pkcs7_content_type data_type;  /* Type of Data */
-    size_t data_len;    /* Length of Data */
-    size_t data_hdrlen; /* Length of Data ASN.1 header */
-    void *data;     /* Content Data */
+    mbedtls_pkcs7_content_type MBEDTLS_PRIVATE(data_type);  /* Type of Data */
+    size_t MBEDTLS_PRIVATE(data_len);    /* Length of Data */
+    size_t MBEDTLS_PRIVATE(data_hdrlen); /* Length of Data ASN.1 header */
+    unsigned char *MBEDTLS_PRIVATE(data);     /* Content Data */
 }
 mbedtls_pkcs7_content_data;
 
@@ -172,7 +172,7 @@ mbedtls_pkcs7_content_data;
 typedef struct mbedtls_pkcs7 {
     mbedtls_pkcs7_buf MBEDTLS_PRIVATE(raw);
     mbedtls_pkcs7_signed_data MBEDTLS_PRIVATE(signed_data);
-    mbedtls_pkcs7_content_data content_data;
+    mbedtls_pkcs7_content_data MBEDTLS_PRIVATE(content_data);
 }
 mbedtls_pkcs7;
 
@@ -201,6 +201,47 @@ void mbedtls_pkcs7_init(mbedtls_pkcs7 *pkcs7);
  */
 int mbedtls_pkcs7_parse_der(mbedtls_pkcs7 *pkcs7, const unsigned char *buf,
                             const size_t buflen);
+
+/**
+ * \brief          Get the content type of a parsed PKCS #7 signed data
+ *                 message.
+ *
+ * \param pkcs7    The PKCS #7 structure, parsed with
+ *                 mbedtls_pkcs7_parse_der().
+ *
+ * \return         The content type, or #MBEDTLS_PKCS7_CONTENT_NONE if no
+ *                 message was parsed.
+ */
+mbedtls_pkcs7_content_type mbedtls_pkcs7_get_content_type(const mbedtls_pkcs7 *pkcs7);
+
+/**
+ * \brief          Get the content of a parsed PKCS #7 signed data message.
+ *
+ * \param pkcs7    The PKCS #7 structure, parsed with
+ *                 mbedtls_pkcs7_parse_der().
+ * \param len      On return, the length of the content.
+ * \param header_len On return, the length of the [0] tag and length in
+ *                 front of the content. This can be \c NULL.
+ *
+ * \return         A pointer into the buffer that was parsed, or \c NULL if
+ *                 the message has no content. The pointer is valid as long
+ *                 as that buffer is.
+ */
+const unsigned char *mbedtls_pkcs7_get_content(const mbedtls_pkcs7 *pkcs7,
+                                               size_t *len, size_t *header_len);
+
+/**
+ * \brief          Get the authenticated attributes of a signer.
+ *
+ * \param signer   The signer info.
+ * \param len      On return, the length of the attributes, including the
+ *                 [0] tag and length.
+ *
+ * \return         A pointer into the buffer that was parsed, or \c NULL if
+ *                 the signer has no authenticated attributes.
+ */
+const unsigned char *mbedtls_pkcs7_signer_info_get_authattrs(
+    const mbedtls_pkcs7_signer_info *signer, size_t *len);
 
 /**
  * \brief          Verification of PKCS #7 signature against a caller-supplied

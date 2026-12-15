@@ -10,6 +10,14 @@ PKCS7 Signed Data Parse Pass Without CERT #3
 depends_on:PSA_WANT_ALG_SHA_256
 pkcs7_parse:"../framework/data_files/pkcs7_data_without_cert_signed.der":MBEDTLS_PKCS7_SIGNED_DATA
 
+PKCS7 Get Content Without Content And Authenticated Attributes
+depends_on:PSA_WANT_ALG_SHA_256:PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+pkcs7_get_content:"../framework/data_files/pkcs7_data_cert_signed_sha256.der":MBEDTLS_PKCS7_CONTENT_DATA:0:0
+
+PKCS7 Get Content With Multiple Signers Without Content
+depends_on:PSA_WANT_ALG_SHA_256:PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+pkcs7_get_content:"../framework/data_files/pkcs7_data_multiple_signed.der":MBEDTLS_PKCS7_CONTENT_DATA:0:0
+
 PKCS7 Signed Data Parse with zero signers
 depends_on:PSA_WANT_ALG_SHA_256
 pkcs7_parse:"../framework/data_files/pkcs7_data_no_signers.der":MBEDTLS_PKCS7_SIGNED_DATA
