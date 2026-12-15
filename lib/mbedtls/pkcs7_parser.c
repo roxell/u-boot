@@ -453,9 +453,20 @@ struct pkcs7_message *pkcs7_parse_message(const void *data, size_t datalen)
 	struct pkcs7_message *msg;
 	struct x509_certificate **cert;
 	struct pkcs7_signed_info **sinfos;
+	unsigned char *p = (unsigned char *)data;
+	size_t len;
 
 	if (psa_crypto_init() != PSA_SUCCESS)
 		return ERR_PTR(-EIO);
+
+	/*
+	 * Authenticode signatures in PE files can have zero padding after
+	 * the DER data. The legacy parser ignores it, so do the same.
+	 */
+	if (mbedtls_asn1_get_tag(&p, p + datalen, &len,
+				 MBEDTLS_ASN1_CONSTRUCTED | MBEDTLS_ASN1_SEQUENCE))
+		return ERR_PTR(-EBADMSG);
+	datalen = p + len - (unsigned char *)data;
 
 	msg = kzalloc(sizeof(*msg), GFP_KERNEL);
 	if (!msg) {
