@@ -17,7 +17,7 @@ set -e
 print_usage() {
     echo "usage: $0 <op> <subtree-name> <ref>"
     echo "  <op>           pull or pick"
-    echo "  <subtree-name> mbedtls or dts or lwip"
+    echo "  <subtree-name> mbedtls, tf-psa-crypto, mbedtls-framework, dts or lwip"
     echo "  <ref>          release tag [pull] or commit id [pick]"
 }
 
@@ -36,16 +36,31 @@ set_params() {
             path=lib/mbedtls/external/mbedtls
             repo_url=https://github.com/Mbed-TLS/mbedtls.git
             remote_name="mbedtls_upstream"
+            branch=master
+            ;;
+        tf-psa-crypto)
+            path=lib/mbedtls/external/tf-psa-crypto
+            repo_url=https://github.com/Mbed-TLS/TF-PSA-Crypto.git
+            remote_name="tf_psa_crypto_upstream"
+            branch=development
+            ;;
+        mbedtls-framework)
+            path=lib/mbedtls/external/framework
+            repo_url=https://github.com/Mbed-TLS/mbedtls-framework.git
+            remote_name="mbedtls_framework_upstream"
+            branch=main
             ;;
         dts)
             path=dts/upstream
             repo_url=https://git.kernel.org/pub/scm/linux/kernel/git/devicetree/devicetree-rebasing.git
             remote_name="devicetree-rebasing"
+            branch=master
             ;;
         lwip)
             path=lib/lwip/lwip
             repo_url=https://git.savannah.gnu.org/git/lwip.git
             remote_name="lwip_upstream"
+            branch=master
             ;;
         *)
             echo "Invalid subtree name: $subtree_name"
@@ -70,7 +85,7 @@ remote_add_and_fetch() {
         echo "        $repo_url"
         git remote add $remote_name $repo_url
     fi
-    git fetch $remote_name master
+    git fetch $remote_name $branch
 }
 
 if [ "$op" = "pull" ]; then
