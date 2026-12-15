@@ -57,7 +57,7 @@ stages:
     # Prepare python environment
     - python3 -m venv /tmp/venv;
       . /tmp/venv/bin/activate;
-      pip install -r test/py/requirements.txt -r tools/binman/requirements.txt
+      pip install -r test/py/requirements.txt -r tools/binman/requirements.txt -r lib/mbedtls/requirements.txt
         -r tools/buildman/requirements.txt -r tools/u_boot_pylib/requirements.txt
         setuptools
 
@@ -150,7 +150,7 @@ build all platforms in a single job:
     # Prepare python environment
     - python3 -m venv /tmp/venv;
       . /tmp/venv/bin/activate;
-      pip install -r tools/binman/requirements.txt
+      pip install -r tools/binman/requirements.txt -r lib/mbedtls/requirements.txt
         -r tools/buildman/requirements.txt
         -r board/qualcomm/requirements.txt
         setuptools
@@ -219,7 +219,7 @@ Run binman, buildman, dtoc and Kconfig testsuites:
       export USER=gitlab;
       python3 -m venv /tmp/venv;
       . /tmp/venv/bin/activate;
-      pip install -r test/py/requirements.txt -r tools/binman/requirements.txt
+      pip install -r test/py/requirements.txt -r tools/binman/requirements.txt -r lib/mbedtls/requirements.txt
         -r tools/buildman/requirements.txt
         -r tools/u_boot_pylib/requirements.txt
         -r scripts/dtc/pylibfdt/requirements.txt;

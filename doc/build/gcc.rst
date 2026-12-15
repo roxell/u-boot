@@ -31,8 +31,9 @@ Depending on the build targets further packages maybe needed
       libgnutls28-dev libguestfs-tools libncurses-dev \
       libpython3-dev libsdl2-dev libssl-dev lz4 lzma lzma-alone openssl \
       pkg-config python3 python3-asteval python3-coverage python3-filelock \
-      python3-pkg-resources python3-pycryptodome python3-pyelftools \
-      python3-pytest python3-pytest-xdist python3-sphinxcontrib.apidoc \
+      python3-jinja2 python3-jsonschema python3-pkg-resources \
+      python3-pycryptodome python3-pyelftools python3-pytest \
+      python3-pytest-xdist python3-sphinxcontrib.apidoc \
       python3-sphinx-rtd-theme python3-subunit python3-testtools \
       python3-venv swig uuid-dev
 
