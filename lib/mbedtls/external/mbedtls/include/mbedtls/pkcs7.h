@@ -106,6 +106,16 @@ typedef enum {
 }
 mbedtls_pkcs7_type;
 
+/**
+ * Content types of a PKCS #7 signed data message
+ */
+typedef enum {
+    MBEDTLS_PKCS7_CONTENT_NONE = 0,
+    MBEDTLS_PKCS7_CONTENT_DATA,
+    MBEDTLS_PKCS7_CONTENT_MS_INDIRECT_DATA,
+}
+mbedtls_pkcs7_content_type;
+
 /*
  * Authenticate Attributes for MicroSoft Authentication Code using in U-Boot
  * Secure Boot
@@ -149,7 +159,7 @@ mbedtls_pkcs7_signed_data;
 
 /* Content Data for MicroSoft Authentication Code using in U-Boot Secure Boot */
 typedef struct mbedtls_pkcs7_content_data {
-    int data_type;  /* Type of Data */
+    mbedtls_pkcs7_content_type data_type;  /* Type of Data */
     size_t data_len;    /* Length of Data */
     size_t data_hdrlen; /* Length of Data ASN.1 header */
     void *data;     /* Content Data */
